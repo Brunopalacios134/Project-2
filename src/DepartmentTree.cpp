@@ -1,8 +1,7 @@
 #include "DepartmentTree.h"
+
 #include <iostream>
 #include <algorithm>
-#include "Utils.h"
-#include <fstream>
 
 using namespace std;
 
@@ -15,7 +14,7 @@ DepartmentTree::~DepartmentTree()
 {
     destroyTree(root);
 }
-// Checks if the tree is empty
+
 bool DepartmentTree::isEmpty() const
 {
     return root == nullptr;
@@ -26,11 +25,61 @@ DepartmentNode* DepartmentTree::getRoot() const
     return root;
 }
 
+string DepartmentTree::trim(
+    const string& str)
+{
+    size_t first =
+        str.find_first_not_of(
+            " \t\r\n");
+
+    if(first == string::npos)
+    {
+        return "";
+    }
+
+    size_t last =
+        str.find_last_not_of(
+            " \t\r\n");
+
+    return str.substr(
+        first,
+        last - first + 1);
+}
+
+vector<string> DepartmentTree::split(
+    const string& line,
+    char delimiter)
+{
+    vector<string> fields;
+
+    string current;
+
+    for(char c : line)
+    {
+        if(c == delimiter)
+        {
+            fields.push_back(
+                trim(current));
+
+            current.clear();
+        }
+        else
+        {
+            current += c;
+        }
+    }
+
+    fields.push_back(
+        trim(current));
+
+    return fields;
+}
+
 DepartmentNode* DepartmentTree::searchHelper(
     DepartmentNode* node,
     const string& name)
 {
-    if (node == nullptr)
+    if(node == nullptr)
     {
         return nullptr;
     }
@@ -50,53 +99,211 @@ DepartmentNode* DepartmentTree::searchHelper(
         targetName.begin(),
         ::tolower);
 
-    if (nodeName == targetName)
+    if(nodeName == targetName)
     {
         return node;
     }
 
-    for (DepartmentNode* child : node->children)
+    for(DepartmentNode* child :
+        node->children)
     {
-        DepartmentNode* result =
-            searchHelper(child, name);
+        DepartmentNode* found =
+            searchHelper(
+                child,
+                name);
 
-        if (result != nullptr)
+        if(found != nullptr)
         {
-            return result;
+            return found;
         }
     }
 
     return nullptr;
 }
-// Searches for a department by name
+
 DepartmentNode* DepartmentTree::search(
     const string& departmentName)
 {
-    return searchHelper(root, departmentName);
+    return searchHelper(
+        root,
+        departmentName);
 }
-// Adds a department to the tree
+
+bool DepartmentTree::loadFromFile(
+    const string& filename,
+    int& accepted,
+    int& rejected)
+{
+    accepted = 0;
+    rejected = 0;
+
+    ifstream file(filename);
+
+    if(!file)
+    {
+        cout << "ERROR: Cannot open "
+             << filename
+             << endl;
+
+        return false;
+    }
+
+    string line;
+
+    int lineNumber = 0;
+
+    while(getline(file, line))
+    {
+        lineNumber++;
+
+        line = trim(line);
+
+        if(line.empty())
+        {
+            continue;
+        }
+
+        if(line[0] == '#')
+        {
+            continue;
+        }
+
+        vector<string> fields =
+            split(line, '|');
+
+        if(fields.size() != 2)
+        {
+            cout << "Warning: "
+                 << filename
+                 << " line "
+                 << lineNumber
+                 << " rejected "
+                 << "(wrong field count)"
+                 << endl;
+
+            rejected++;
+            continue;
+        }
+
+        string department =
+            trim(fields[0]);
+
+        string parent =
+            trim(fields[1]);
+
+        if(department.empty() ||
+           parent.empty())
+        {
+            cout << "Warning: "
+                 << filename
+                 << " line "
+                 << lineNumber
+                 << " rejected "
+                 << "(empty field)"
+                 << endl;
+
+            rejected++;
+
+            continue;
+        }
+
+        if(root == nullptr)
+        {
+            if(parent != "NONE")
+            {
+                cout << "Warning: "
+                     << filename
+                     << " line "
+                     << lineNumber
+                     << " rejected "
+                     << "(first department must use NONE)"
+                     << endl;
+
+                rejected++;
+                continue;
+            }
+
+            root =
+                new DepartmentNode(
+                    department);
+
+            accepted++;
+
+            continue;
+        }
+
+        if(search(department) != nullptr)
+        {
+            cout << "Warning: "
+                 << filename
+                 << " line "
+                 << lineNumber
+                 << " rejected "
+                 << "(duplicate department)"
+                 << endl;
+
+            rejected++;
+
+            continue;
+        }
+
+        DepartmentNode* parentNode =
+            search(parent);
+
+        if(parentNode == nullptr)
+        {
+            cout << "Warning: "
+                 << filename
+                 << " line "
+                 << lineNumber
+                 << " rejected "
+                 << "(unknown parent: "
+                 << parent
+                 << ")"
+                 << endl;
+
+            rejected++;
+
+            continue;
+        }
+
+        DepartmentNode* newNode =
+            new DepartmentNode(
+                department);
+
+        newNode->parent =
+            parentNode;
+
+        parentNode->children.push_back(
+            newNode);
+
+        accepted++;
+    }
+
+    return true;
+}
+
 bool DepartmentTree::addDepartment(
     const string& departmentName,
     const string& parentName)
 {
-    if (departmentName.empty())
+    if(departmentName.empty())
     {
         cout << "Department name cannot be empty.\n";
         return false;
     }
 
-    if (search(departmentName) != nullptr)
+    if(search(departmentName) != nullptr)
     {
         cout << "Duplicate department name.\n";
         return false;
     }
 
-    if (root == nullptr)
+    if(root == nullptr)
     {
-        root = new DepartmentNode(departmentName);
-
-        cout << "Root department created: "
-             << departmentName << endl;
+        root =
+            new DepartmentNode(
+                departmentName);
 
         return true;
     }
@@ -104,34 +311,32 @@ bool DepartmentTree::addDepartment(
     DepartmentNode* parent =
         search(parentName);
 
-    if (parent == nullptr)
+    if(parent == nullptr)
     {
         cout << "Parent department not found.\n";
         return false;
     }
 
     DepartmentNode* newNode =
-        new DepartmentNode(departmentName);
+        new DepartmentNode(
+            departmentName);
 
-    newNode->parent = parent;
+    newNode->parent =
+        parent;
 
-    parent->children.push_back(newNode);
-
-    cout << departmentName
-         << " added under "
-         << parentName
-         << endl;
+    parent->children.push_back(
+        newNode);
 
     return true;
 }
-// Calculates the depth of a department
+
 int DepartmentTree::calculateDepth(
     DepartmentNode* node)
 {
     int depth = 0;
 
-    while (node != nullptr &&
-           node->parent != nullptr)
+    while(node &&
+          node->parent)
     {
         depth++;
         node = node->parent;
@@ -146,20 +351,17 @@ void DepartmentTree::displayDepartmentInfo(
     DepartmentNode* node =
         search(departmentName);
 
-    if (node == nullptr)
+    if(node == nullptr)
     {
         cout << "Department not found.\n";
         return;
     }
 
-    cout << "\nDepartment Information\n";
-    cout << "----------------------\n";
-
     cout << "Name: "
          << node->name
          << endl;
 
-    if (node->parent == nullptr)
+    if(node->parent == nullptr)
     {
         cout << "Parent: None\n";
     }
@@ -183,20 +385,22 @@ void DepartmentTree::displayHierarchyHelper(
     DepartmentNode* node,
     int depth)
 {
-    if (node == nullptr)
+    if(node == nullptr)
     {
         return;
     }
 
-    for (int i = 0; i < depth; i++)
+    for(int i = 0;
+        i < depth;
+        i++)
     {
         cout << "    ";
     }
 
     cout << node->name << endl;
 
-    for (DepartmentNode* child :
-         node->children)
+    for(DepartmentNode* child :
+        node->children)
     {
         displayHierarchyHelper(
             child,
@@ -206,27 +410,29 @@ void DepartmentTree::displayHierarchyHelper(
 
 void DepartmentTree::displayHierarchy()
 {
-    if (root == nullptr)
+    if(root == nullptr)
     {
         cout << "No departments loaded.\n";
         return;
     }
 
-    displayHierarchyHelper(root, 0);
+    displayHierarchyHelper(
+        root,
+        0);
 }
 
 void DepartmentTree::preorderHelper(
     DepartmentNode* node)
 {
-    if (node == nullptr)
+    if(node == nullptr)
     {
         return;
     }
 
     cout << node->name << endl;
 
-    for (DepartmentNode* child :
-         node->children)
+    for(DepartmentNode* child :
+        node->children)
     {
         preorderHelper(child);
     }
@@ -234,7 +440,7 @@ void DepartmentTree::preorderHelper(
 
 void DepartmentTree::preorderTraversal()
 {
-    if (root == nullptr)
+    if(root == nullptr)
     {
         cout << "No departments loaded.\n";
         return;
@@ -243,78 +449,180 @@ void DepartmentTree::preorderTraversal()
     preorderHelper(root);
 }
 
-void DepartmentTree::destroyTree(
+void DepartmentTree::postorderHelper(
     DepartmentNode* node)
 {
-    if (node == nullptr)
+    if(node == nullptr)
     {
         return;
     }
 
-    for (DepartmentNode* child :
-         node->children)
+    for(DepartmentNode* child :
+        node->children)
+    {
+        postorderHelper(child);
+    }
+
+    cout << node->name << endl;
+}
+
+void DepartmentTree::postorderTraversal()
+{
+    if(root == nullptr)
+    {
+        cout << "No departments loaded.\n";
+        return;
+    }
+
+    postorderHelper(root);
+}
+
+void DepartmentTree::levelOrderTraversal()
+{
+    if(root == nullptr)
+    {
+        cout << "No departments loaded.\n";
+        return;
+    }
+
+    queue<DepartmentNode*> q;
+
+    q.push(root);
+
+    while(!q.empty())
+    {
+        DepartmentNode* current =
+            q.front();
+
+        q.pop();
+
+        cout << current->name
+             << endl;
+
+        for(DepartmentNode* child :
+            current->children)
+        {
+            q.push(child);
+        }
+    }
+}
+
+int DepartmentTree::countNodesHelper(
+    DepartmentNode* node)
+{
+    if(node == nullptr)
+    {
+        return 0;
+    }
+
+    int count = 1;
+
+    for(DepartmentNode* child :
+        node->children)
+    {
+        count +=
+            countNodesHelper(child);
+    }
+
+    return count;
+}
+
+int DepartmentTree::countLeavesHelper(
+    DepartmentNode* node)
+{
+    if(node == nullptr)
+    {
+        return 0;
+    }
+
+    if(node->children.empty())
+    {
+        return 1;
+    }
+
+    int leaves = 0;
+
+    for(DepartmentNode* child :
+        node->children)
+    {
+        leaves +=
+            countLeavesHelper(child);
+    }
+
+    return leaves;
+}
+
+int DepartmentTree::heightHelper(
+    DepartmentNode* node)
+{
+    if(node == nullptr)
+    {
+        return -1;
+    }
+
+    if(node->children.empty())
+    {
+        return 0;
+    }
+
+    int maxHeight = 0;
+
+    for(DepartmentNode* child :
+        node->children)
+    {
+        int currentHeight =
+            heightHelper(child);
+
+        if(currentHeight >
+           maxHeight)
+        {
+            maxHeight =
+                currentHeight;
+        }
+    }
+
+    return maxHeight + 1;
+}
+
+void DepartmentTree::displayStatistics()
+{
+    if(root == nullptr)
+    {
+        cout << "No departments loaded.\n";
+
+        cout << "Total departments: 0\n";
+        cout << "Leaf departments: 0\n";
+        cout << "Tree height: N/A\n";
+
+        return;
+    }
+
+    cout << "Total departments: "
+         << countNodesHelper(root)
+         << endl;
+
+    cout << "Leaf departments: "
+         << countLeavesHelper(root)
+         << endl;
+
+    cout << "Tree height: "
+         << heightHelper(root)
+         << endl;
+}
+
+void DepartmentTree::destroyTree(
+    DepartmentNode* node)
+{
+    if(node == nullptr)
+    {
+        return;
+    }
+
+    for(DepartmentNode* child :
+        node->children)
     {
         destroyTree(child);
     }
 
     delete node;
-}
-void DepartmentTree::loadFromFile(const string& filename) {
-    ifstream file(filename);
-    if (!file.is_open()) {
-        cout << "Error: cannot open file " << filename << endl;
-        cout << filename << ": 0 accepted, 0 rejected" << endl;
-        return;
-    }
-    string line;
-    int lineNumber = 0;
-    int accepted = 0;
-    int rejected = 0;
-    while (getline(file, line)) {
-        lineNumber++;
-        string clean = trim(line);
-        if (clean.empty() || clean[0] == '#') {
-            continue;
-        }
-        vector<string> parts = split(clean, '|');
-        if (parts.size() != 2) {
-            cout << "Warning: " << filename << ", line " << lineNumber << ": expected 2 fields, found " << parts.size() << endl;
-            rejected++;
-            continue;
-        }
-        string name = trim(parts[0]);
-        string parentName = trim(parts[1]);
-
-        if (name.empty() || parentName.empty()) {
-            cout << "Warning: " << filename << ", line " << lineNumber << ": empty required field" << endl;
-            rejected++;
-            continue;
-        }
-
-        if (isEmpty()) {
-            if (toUpper(parentName) != "NONE") {
-                cout << "Warning: " << filename << ", line " << lineNumber << ": first department must have parent NONE" << endl;
-                rejected++;
-                continue;
-            }
-        } else {
-            if (search(name) != nullptr) {
-                cout << "Warning: " << filename << ", line " << lineNumber << ": duplicate department " << name << endl;
-                rejected++;
-                continue;
-            }
-
-            if (search(parentName) == nullptr) {
-                cout << "Warning: " << filename << ", line " << lineNumber << ": unknown parent " << parentName << endl;
-                rejected++;
-                continue;
-            }
-        }
-
-        addDepartment(name, parentName);
-        accepted++;
-    }
-
-    cout << filename << ": " << accepted << " accepted, "
-         << rejected << " rejected" << endl;
 }
