@@ -2,6 +2,9 @@
 #define DEPARTMENTTREE_H
 
 #include <string>
+#include <vector>
+#include <queue>
+#include <fstream>
 #include "DepartmentNode.h"
 
 using namespace std;
@@ -9,48 +12,87 @@ using namespace std;
 class DepartmentTree
 {
 private:
+
     DepartmentNode* root;
-    // searches for a department
+
+    // Helper Functions
     DepartmentNode* searchHelper(
         DepartmentNode* node,
         const string& name);
-    // displays hierarchy with indentation
+
     void displayHierarchyHelper(
         DepartmentNode* node,
         int depth);
-    // Visits departments in preorder
+
     void preorderHelper(
         DepartmentNode* node);
-    // Frees all nodes in the tree
+
+    void postorderHelper(
+        DepartmentNode* node);
+
     void destroyTree(
         DepartmentNode* node);
-    // Calculates the depth of a department
+
     int calculateDepth(
         DepartmentNode* node);
 
+    int countNodesHelper(
+        DepartmentNode* node);
+
+    int countLeavesHelper(
+        DepartmentNode* node);
+
+    int heightHelper(
+        DepartmentNode* node);
+
+    string trim(
+        const string& str);
+
+    vector<string> split(
+        const string& line,
+        char delimiter);
+
 public:
+
     DepartmentTree();
+
     ~DepartmentTree();
-    // Checks if the tree is empty
+
     bool isEmpty() const;
-    // Adds a department to the tree
+
+    DepartmentNode* getRoot() const;
+
+    // TREE-2
+    bool loadFromFile(
+        const string& filename,
+        int& accepted,
+        int& rejected);
+
+    // TREE-3
     bool addDepartment(
         const string& departmentName,
         const string& parentName = "");
-    // Searches for a department by name
+
+    // TREE-4
     DepartmentNode* search(
         const string& departmentName);
-    // Displays information about a department
+
     void displayDepartmentInfo(
         const string& departmentName);
-    // Displays the complete department hierarchy
+
+    // TREE-5
     void displayHierarchy();
-    // Displays all departments in preorder
+
+    // TREE-6
     void preorderTraversal();
-    // Loads departments from a file
-    void loadFromFile(const string& filename);
-    // Returns the root of the tree
-    DepartmentNode* getRoot() const;
+
+    // TREE-7
+    void postorderTraversal();
+
+    void levelOrderTraversal();
+
+    // TREE-8
+    void displayStatistics();
 };
 
 #endif
