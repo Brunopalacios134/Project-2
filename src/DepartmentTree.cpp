@@ -2,7 +2,7 @@
 
 #include <iostream>
 #include <algorithm>
-
+#include "Utils.h"
 using namespace std;
 
 DepartmentTree::DepartmentTree()
@@ -209,7 +209,7 @@ bool DepartmentTree::loadFromFile(
 
         if(root == nullptr)
         {
-            if(parent != "NONE")
+            if(toUpper(parent) != "NONE")
             {
                 cout << "Warning: "
                      << filename

@@ -68,7 +68,11 @@ int main(int argc, char* argv[]) {
     FacilityDatabase db;
     db.loadFromFile(dataDir + "/facilities.txt", buildings);
     DepartmentTree tree;
-    tree.loadFromFile(dataDir + "/departments.txt");
+    int accepted = 0;
+    int rejected = 0;
+    string deptFile = dataDir + "/departments.txt";
+    tree.loadFromFile(deptFile, accepted, rejected);
+    cout << deptFile << ": " << accepted << " accepted, " << rejected << " rejected" << endl;
     while (true) {
         printMenu();
         int choice = readMenuChoice();
@@ -140,7 +144,9 @@ int main(int argc, char* argv[]) {
                 cout << "Error: department name cannot be blank." << endl;
             }
             else if (tree.isEmpty()) {
-                tree.addDepartment(name);
+                if (tree.addDepartment(name)){
+                    cout << "Department added: " << name << endl;
+                }
             }
             else {
                 cout << "Enter parent department: ";
@@ -153,7 +159,9 @@ int main(int argc, char* argv[]) {
                     cout << "Error: parent name cannot be blank." << endl;
                 }
                 else {
-                    tree.addDepartment(name, parent);
+                    if (tree.addDepartment(name, parent)){
+                        cout << "Department added: " << name << endl;
+                    }
                 }
             }
         }
@@ -182,15 +190,15 @@ int main(int argc, char* argv[]) {
         }
         //13: Display departments in postorder
         else if (choice == 13) {
-            cout << "Not implemented yet." << endl;
+            tree.postorderTraversal();
         }
         //14: Display departments in level order
         else if (choice == 14) {
-            cout << "Not implemented yet." << endl;
+            tree.levelOrderTraversal();
         }
         //15: Display department statistics
         else if (choice == 15) {
-            cout << "Not implemented yet." << endl;
+            tree.displayStatistics();
         }
         //16: Display the facility category report
         else if (choice == 16) {
