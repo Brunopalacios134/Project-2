@@ -68,6 +68,10 @@ src/                  Source files (.cpp), including main.cpp
 data/                 The four provided input files
 testdata/collision/   Our test data that produces a hash collision
                       and a duplicate facility ID
+testdata/graph_tie/   Tests shortest path ties, highest-degree
+                      ties, and isolated buildings
+testdata/graph_empty/ Tests connectivity reporting with no
+                      buildings or connections
 tests/                Standalone unit test programs
 README.txt            This file
 CONTRIBUTIONS.txt     Team member contributions
