@@ -126,11 +126,17 @@ int main(int argc, char* argv[]) {
             cout << "Enter starting building: ";
             string start;
             getline(cin, start);
-            cout << "Enter destination building: ";
-            string dest;
-            getline(cin, dest);
 
-            graph.displayShortestPath(start, dest);
+        if (trim(start).empty()) {
+            cout << "Error: starting building cannot be blank." << endl;
+            continue;
+        }
+
+        cout << "Enter destination building: ";
+        string dest;
+        getline(cin, dest);
+
+        graph.displayShortestPath(start, dest);
         }
         //9: Add a new department
         else if (choice == 9) {
