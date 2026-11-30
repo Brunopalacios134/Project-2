@@ -48,3 +48,18 @@ ________________________________________________________________________________
 The campus graph uses an adjacency list, storing buildings in a vector, where each building has a vector of neighbor indexes. I chose this structure because it is simple,
 efficient, and allows us to easily find connected buildings. The graph is undirected, so each connection is stored at both endpoints. The neighbors are stored in the order they are added 
 and are not sorted.
+_________________________________________________________________________________________________________________________________________________________
+7.DEPARTMENT TREE
+The department tree is a general tree, where each node has a vector of child pointers, allowing any number of children, and a parent pointer.
+The parent pointer is used to display the parent during a search and calculate the depth by moving up to the root. Children are stored in insertion order 
+without sorting.The destructor recursively deletes all nodes to free memory
+_________________________________________________________________________________________________________________________________________________________
+8. BFS AND SHORTEST PATH
+BFS uses a queue and a visited vector. Buildings are marked as visited when added to the queue, and the distance increases by 1. Shortest path uses BFS and
+stores the parents to rebuild and reverse the path. Neighbors are visited in insertion order (Library to Gym through Student Union).
+If both buildings are the same, it shows 0 connections. If there is no path, it displays "no path".
+_________________________________________________________________________________________________________________________________________________________
+9. REPORTS
+The category report uses two parallel vectors for category names and counts. Categories are grouped regardless of case, keeping the first spelling found.
+Percentages are shown with one decimal, avoiding division by zero if empty. The connectivity report shows total buildings and connections, all buildings
+with the highest degree, isolated buildings, and connected components counted using BFS from each unvisited building.
