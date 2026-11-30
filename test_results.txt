@@ -167,4 +167,79 @@ Total facilities: 10
 Result: PASS
 
 
+FINAL GRAPH TEST RESULTS
+Author: Donovan Ellis
 
+Test 10: Shortest Path Tie
+Input: Option 8, Library to Gym.
+Expected: Library -> Student Union -> Gym, 2 connections.
+Actual: Library -> Student Union -> Gym, 2 connections.
+Result: PASS
+
+Test 11: No Path
+Input: Option 8, Library to Observatory.
+Expected: No path exists because Observatory is isolated.
+Actual: No path exists from Library to Observatory.
+Result: PASS
+
+Test 12: Same Start and Destination
+Input: Option 8, Library to Library.
+Expected: Library, 0 connections.
+Actual: Library, 0 connections.
+Result: PASS
+
+Test 13: Unknown Starting Building
+Input: Option 8, Unknown to Gym.
+Expected: Error identifying the unknown starting building.
+Actual: Error identifying Unknown as an unknown starting building.
+Result: PASS
+
+Test 14: Unknown Destination Building
+Input: Option 8, Library to Unknown.
+Expected: Error identifying the unknown destination building.
+Actual: Error identifying Unknown as an unknown destination building.
+Result: PASS
+
+Test 15: Custom Shortest Path Tie
+Input: ./campus testdata/graph_tie, Option 8, Start to End.
+Expected: Start -> Zulu -> End, 2 connections, following neighbor insertion order.
+Actual: Start -> Zulu -> End, 2 connections.
+Result: PASS
+
+Test 16: Connectivity Report with Highest Degree Tie
+Input: ./campus testdata/graph_tie, Option 17.
+Expected: 5 buildings, 4 connections, highest degree of 2 shared by Start, Alpha, Zulu, and End. Island is isolated. 2 connected components.
+Actual: All four highest-degree buildings displayed, Island identified as isolated, and all totals correct.
+Result: PASS
+
+Test 17: Empty Graph Connectivity Report
+Input: ./campus testdata/graph_empty, Option 17.
+Expected: 0 buildings, 0 connections, and 0 connected components.
+Actual: Empty graph message displayed with zero totals.
+Result: PASS
+
+Test 18: Sample Connectivity Report
+Input: Option 17 with default data.
+Expected: 7 buildings, 6 connections, Student Union with highest degree of 3, Observatory isolated, and 2 connected components.
+Actual: All totals, highest degree, isolated buildings, and connected components are correct.
+Result: PASS
+
+Test 19: BFS from Connected Building
+Input: Option 7, Library.
+Expected: Library (0), Student Union (1), Business Building (1), Science Building (2), Gym (2), Engineering Building (3). 6 of 7 buildings reachable.
+Actual: Correct visit order, distances, and reachable count.
+Result: PASS
+
+Test 20: BFS from Isolated Building
+Input: Option 7, Observatory.
+Expected: Observatory at distance 0. 1 of 7 buildings reachable.
+Actual: Observatory at distance 0. Reachable: 1 of 7 buildings.
+Result: PASS
+
+Test 21: BFS from Unknown Building
+Input: Option 7, Unknown.
+Expected: Error message and return to menu.
+Actual: Error identifying the unknown building and successful return to menu.
+Result: PASS
+
+TOTAL: 12/12 GRAPH TESTS PASSED
