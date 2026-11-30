@@ -67,6 +67,15 @@ Shared Work:
 - Graph testing and validation.
 - Project documentation.
 - Integration support for the main menu.
+- Created custom graph test data for the Final.
+- Updated test_results.txt with graph test cases.
+- Reviewed main.cpp and fixed blank input handling.
+
+Reflection:
+I worked on the campus graph, BFS reachability, shortest path, and connectivity report.
+I also created test cases to check how the graph handles different situations.
+While reviewing Bruno's main.cpp code, I found a bug where leaving the starting building blank would still ask the user for a destination.
+I fixed this by adding a check that displays an error and returns the user to the main menu.
 
 
 Member: Kristian Muteba
