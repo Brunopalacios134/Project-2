@@ -242,4 +242,12 @@ Expected: Error message and return to menu.
 Actual: Error identifying the unknown building and successful return to menu.
 Result: PASS
 
-TOTAL: 12/12 GRAPH TESTS PASSED
+Test 22 - Blank Starting Building
+Menu Option: 8
+Input: Empty starting building name
+Expected: Display an error and return to the main menu
+without asking for a destination.
+Actual: Error displayed and returned to the main menu.
+Result: PASS
+
+TOTAL: 13/13 GRAPH TESTS PASSED
