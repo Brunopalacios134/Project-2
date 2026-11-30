@@ -76,10 +76,23 @@ Modules:
 - include/DepartmentNode.h, src/DepartmentNode.cpp
 - include/DepartmentTree.h, src/DepartmentTree.cpp
 
+- Department General Tree
+- Department Loading (departments.txt)
+- Department Search
+- Tree Traversals (Preorder, Postorder, Level-Order)
+- Department Statistics
+
+Shared Work:
+- Testing and debugging
+- Code reviews
+- Documentation updates
+
 Responsibilities:
 - Built a general tree with child vectors and parent pointers.
 - Implemented department insertion with duplicate and parent validation
 - Added case-insensitive search with parent, child count, and depth.
 - Implemented hierarchy display with 4-space indentation.
 - Added preorder traversal and a destructor to free memory.
+- During testing, I found a bug where the root department only accepted "NONE" in uppercase and fixed it by making the check case-insensitive.
+
 
